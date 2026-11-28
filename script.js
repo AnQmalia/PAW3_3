@@ -2,16 +2,25 @@
   const form = document.getElementById("giphySearchForm");
   const apiKeyInput = document.getElementById("apiKey");
   const queryInput = document.getElementById("query");
+  const prevBtn = document.getElementById("prevBtn");
+  const nextBtn = document.getElementById("nextBtn");
   const answer = document.getElementById("answer");
 
-  form.addEventListener("submit", function (event) {
-    event.preventDefault();
+  const limit = 10;
+  let offset = 0;
+  let currentApiKey = "";
+  let currentQuery = "";
+  let totalCount = 0;
 
-    const apiKey = apiKeyInput.value.trim();
-    const query = queryInput.value.trim();
-    if (!apiKey || !query) return;
+  function updateButtons() {
+    prevBtn.disabled = offset <= 0;
+    nextBtn.disabled = offset + limit >= totalCount;
+  }
 
-    const url = `https://api.giphy.com/v1/gifs/search?api_key=${encodeURIComponent(apiKey)}&q=${encodeURIComponent(query)}&limit=10&rating=g`;
+  function fetchGifs() {
+    if (!currentApiKey || !currentQuery) return;
+
+    const url = `https://api.giphy.com/v1/gifs/search?api_key=${encodeURIComponent(currentApiKey)}&q=${encodeURIComponent(currentQuery)}&limit=${limit}&offset=${offset}&rating=g`;
 
     fetch(url)
       .then(function (response) {
@@ -25,6 +34,9 @@
         if (!data) return;
 
         const gifs = data?.data || [];
+        totalCount = data?.pagination?.total_count ?? 0;
+        updateButtons();
+
         if (gifs.length === 0) {
           answer.innerHTML = "<p>Brak wyników.</p>";
           return;
@@ -46,5 +58,29 @@
         console.error(error);
         answer.innerHTML = "<p>Błąd połączenia.</p>";
       });
+  }
+
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+
+    currentApiKey = apiKeyInput.value.trim();
+    currentQuery = queryInput.value.trim();
+    offset = 0;
+
+    fetchGifs();
+  });
+
+  prevBtn.addEventListener("click", function () {
+    if (offset >= limit) {
+      offset -= limit;
+      fetchGifs();
+    }
+  });
+
+  nextBtn.addEventListener("click", function () {
+    if (offset + limit < totalCount) {
+      offset += limit;
+      fetchGifs();
+    }
   });
 })();

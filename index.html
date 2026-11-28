@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
-    <title>GIPHY Search</title>
+    <title>GIPHY Search - Paginacja</title>
   </head>
   <body>
     <form id="giphySearchForm">
@@ -17,6 +17,10 @@
       </label>
       <button type="submit">Szukaj GIF-ów</button>
     </form>
+    <div>
+      <button id="prevBtn" type="button" disabled>Poprzednia</button>
+      <button id="nextBtn" type="button" disabled>Następna</button>
+    </div>
     <div id="answer"></div>
     <script src="script.js"></script>
   </body>
