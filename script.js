@@ -1,15 +1,17 @@
 (function () {
-  const form = document.getElementById("giphyForm");
+  const form = document.getElementById("giphySearchForm");
   const apiKeyInput = document.getElementById("apiKey");
+  const queryInput = document.getElementById("query");
   const answer = document.getElementById("answer");
 
   form.addEventListener("submit", function (event) {
     event.preventDefault();
 
     const apiKey = apiKeyInput.value.trim();
-    if (!apiKey) return;
+    const query = queryInput.value.trim();
+    if (!apiKey || !query) return;
 
-    const url = `https://api.giphy.com/v1/gifs/random?api_key=${encodeURIComponent(apiKey)}&rating=g`;
+    const url = `https://api.giphy.com/v1/gifs/search?api_key=${encodeURIComponent(apiKey)}&q=${encodeURIComponent(query)}&limit=10&rating=g`;
 
     fetch(url)
       .then(function (response) {
@@ -22,17 +24,23 @@
       .then(function (data) {
         if (!data) return;
 
-        const gif = data?.data;
-        const imgUrl =
-          gif?.images?.original?.url || gif?.images?.downsized?.url;
-        const title = gif?.title || "Random GIF";
-
-        if (!imgUrl) {
-          answer.innerHTML = "<p>Brak GIF-a w odpowiedzi.</p>";
+        const gifs = data?.data || [];
+        if (gifs.length === 0) {
+          answer.innerHTML = "<p>Brak wyników.</p>";
           return;
         }
 
-        answer.innerHTML = `<img src="${imgUrl}" alt="${title}" />`;
+        let html = "";
+        gifs.forEach(function (gif) {
+          const imgUrl =
+            gif?.images?.fixed_height?.url || gif?.images?.original?.url;
+          const title = gif?.title || "GIF";
+          if (imgUrl) {
+            html += `<img src="${imgUrl}" alt="${title}" />`;
+          }
+        });
+
+        answer.innerHTML = html || "<p>Brak wyników.</p>";
       })
       .catch(function (error) {
         console.error(error);

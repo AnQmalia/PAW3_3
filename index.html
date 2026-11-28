@@ -3,15 +3,19 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
-    <title>GIPHY Random GIF</title>
+    <title>GIPHY Search</title>
   </head>
   <body>
-    <form id="giphyForm">
+    <form id="giphySearchForm">
       <label>
         API Key:
         <input id="apiKey" type="password" required />
       </label>
-      <button type="submit">Pobierz losowy GIF</button>
+      <label>
+        Fraza:
+        <input id="query" type="text" required />
+      </label>
+      <button type="submit">Szukaj GIF-ów</button>
     </form>
     <div id="answer"></div>
     <script src="script.js"></script>
