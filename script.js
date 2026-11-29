@@ -7,6 +7,7 @@
   const prevBtn = document.getElementById("prevBtn");
   const nextBtn = document.getElementById("nextBtn");
   const answer = document.getElementById("answer");
+  const favorites = document.getElementById("favorites");
 
   const limit = 10;
   let offset = 0;
@@ -14,10 +15,27 @@
   let currentQuery = "";
   let currentRating = "g";
   let totalCount = 0;
+  const favoriteGifs = [];
 
   function updateButtons() {
     prevBtn.disabled = offset <= 0;
     nextBtn.disabled = offset + limit >= totalCount;
+  }
+
+  function renderFavorites() {
+    if (favoriteGifs.length === 0) {
+      favorites.innerHTML = "";
+      return;
+    }
+
+    let html =
+      '<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px;">';
+    favoriteGifs.forEach(function (gif) {
+      html += `<div><img src="${gif.url}" alt="${gif.title}" style="width: 100%; height: auto;" /></div>`;
+    });
+    html += "</div>";
+
+    favorites.innerHTML = html;
   }
 
   function renderGifsGrid(gifs) {
@@ -28,17 +46,43 @@
 
     let html =
       '<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px;">';
-    gifs.forEach(function (gif) {
+    gifs.forEach(function (gif, index) {
       const imgUrl =
         gif?.images?.fixed_height?.url || gif?.images?.original?.url;
       const title = gif?.title || "GIF";
       if (imgUrl) {
-        html += `<img src="${imgUrl}" alt="${title}" style="width: 100%; height: auto;" />`;
+        html += `
+          <div>
+            <img src="${imgUrl}" alt="${title}" style="width: 100%; height: auto;" />
+            <button type="button" class="fav-btn" data-index="${index}">Dodaj do ulubionych</button>
+          </div>
+        `;
       }
     });
     html += "</div>";
 
     answer.innerHTML = html;
+
+    const favButtons = answer.querySelectorAll(".fav-btn");
+    favButtons.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const idx = Number(btn.getAttribute("data-index"));
+        const gif = gifs[idx];
+        const imgUrl =
+          gif?.images?.fixed_height?.url || gif?.images?.original?.url;
+        const title = gif?.title || "GIF";
+
+        if (imgUrl) {
+          const exists = favoriteGifs.some(function (item) {
+            return item.url === imgUrl;
+          });
+          if (!exists) {
+            favoriteGifs.push({ url: imgUrl, title: title });
+          }
+          renderFavorites();
+        }
+      });
+    });
   }
 
   function fetchGifs() {
