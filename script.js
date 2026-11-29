@@ -3,6 +3,7 @@
   const apiKeyInput = document.getElementById("apiKey");
   const queryInput = document.getElementById("query");
   const ratingSelect = document.getElementById("rating");
+  const trendingBtn = document.getElementById("trendingBtn");
   const prevBtn = document.getElementById("prevBtn");
   const nextBtn = document.getElementById("nextBtn");
   const answer = document.getElementById("answer");
@@ -17,6 +18,27 @@
   function updateButtons() {
     prevBtn.disabled = offset <= 0;
     nextBtn.disabled = offset + limit >= totalCount;
+  }
+
+  function renderGifsGrid(gifs) {
+    if (!Array.isArray(gifs) || gifs.length === 0) {
+      answer.innerHTML = "<p>Brak wyników.</p>";
+      return;
+    }
+
+    let html =
+      '<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px;">';
+    gifs.forEach(function (gif) {
+      const imgUrl =
+        gif?.images?.fixed_height?.url || gif?.images?.original?.url;
+      const title = gif?.title || "GIF";
+      if (imgUrl) {
+        html += `<img src="${imgUrl}" alt="${title}" style="width: 100%; height: auto;" />`;
+      }
+    });
+    html += "</div>";
+
+    answer.innerHTML = html;
   }
 
   function fetchGifs() {
@@ -44,23 +66,41 @@
           return;
         }
 
-        let html = "";
-        gifs.forEach(function (gif) {
-          const imgUrl =
-            gif?.images?.fixed_height?.url || gif?.images?.original?.url;
-          const title = gif?.title || "GIF";
-          if (imgUrl) {
-            html += `<img src="${imgUrl}" alt="${title}" />`;
-          }
-        });
-
-        answer.innerHTML = html || "<p>Brak wyników.</p>";
+        renderGifsGrid(gifs);
       })
       .catch(function (error) {
         console.error(error);
         answer.innerHTML = "<p>Błąd połączenia.</p>";
       });
   }
+
+  trendingBtn.addEventListener("click", function () {
+    const apiKey = apiKeyInput.value.trim();
+    const rating = ratingSelect.value;
+
+    if (!apiKey) return;
+
+    const url = `https://api.giphy.com/v1/gifs/trending?api_key=${encodeURIComponent(apiKey)}&limit=${limit}&rating=${encodeURIComponent(rating)}`;
+
+    fetch(url)
+      .then(function (response) {
+        if (!response.ok) {
+          answer.innerHTML = `<p>Błąd HTTP: ${response.status}</p>`;
+          return null;
+        }
+        return response.json();
+      })
+      .then(function (data) {
+        if (!data) return;
+
+        const gifs = data?.data || [];
+        renderGifsGrid(gifs);
+      })
+      .catch(function (error) {
+        console.error(error);
+        answer.innerHTML = "<p>Błąd połączenia.</p>";
+      });
+  });
 
   form.addEventListener("submit", function (event) {
     event.preventDefault();
