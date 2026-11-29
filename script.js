@@ -2,6 +2,7 @@
   const form = document.getElementById("giphySearchForm");
   const apiKeyInput = document.getElementById("apiKey");
   const queryInput = document.getElementById("query");
+  const ratingSelect = document.getElementById("rating");
   const prevBtn = document.getElementById("prevBtn");
   const nextBtn = document.getElementById("nextBtn");
   const answer = document.getElementById("answer");
@@ -10,6 +11,7 @@
   let offset = 0;
   let currentApiKey = "";
   let currentQuery = "";
+  let currentRating = "g";
   let totalCount = 0;
 
   function updateButtons() {
@@ -20,7 +22,7 @@
   function fetchGifs() {
     if (!currentApiKey || !currentQuery) return;
 
-    const url = `https://api.giphy.com/v1/gifs/search?api_key=${encodeURIComponent(currentApiKey)}&q=${encodeURIComponent(currentQuery)}&limit=${limit}&offset=${offset}&rating=g`;
+    const url = `https://api.giphy.com/v1/gifs/search?api_key=${encodeURIComponent(currentApiKey)}&q=${encodeURIComponent(currentQuery)}&limit=${limit}&offset=${offset}&rating=${encodeURIComponent(currentRating)}`;
 
     fetch(url)
       .then(function (response) {
@@ -65,6 +67,7 @@
 
     currentApiKey = apiKeyInput.value.trim();
     currentQuery = queryInput.value.trim();
+    currentRating = ratingSelect.value;
     offset = 0;
 
     fetchGifs();
